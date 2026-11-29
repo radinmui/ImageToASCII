@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>ImageToASCII — детские варианты интерфейса</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #cfe8ff;
+    font-family: 'Comic Sans MS', 'Comic Neue', cursive, sans-serif;
+    min-height: 100vh;
+    padding: 20px;
+    color: #222;
+  }
+  h1 { text-align: center; font-size: 34px; transform: rotate(-2deg); margin-bottom: 6px; text-shadow: 3px 3px 0 #ffd93d; }
+  .subtitle { text-align: center; font-size: 16px; margin-bottom: 20px; color: #444; }
+  .tabs { text-align: center; margin-bottom: 26px; }
+  .tab {
+    display: inline-block; margin: 0 8px 10px; padding: 10px 22px;
+    font-family: 'Comic Sans MS', cursive; font-size: 17px; font-weight: bold;
+    cursor: pointer; border: 4px solid #222; background: #fff;
+    border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+    box-shadow: 4px 4px 0 rgba(0,0,0,.8);
+    transition: transform .15s;
+  }
+  .tab:hover { transform: rotate(-2deg) scale(1.06); }
+  .tab.on1 { background: #ffd93d; } .tab.on2 { background: #d0b3ff; } .tab.on3 { background: #a8e6cf; }
+  .variant { display: none; }
+  .variant.show { display: block; }
+
+  /* ================= ОБЩАЯ СТРУКТУРА МАКЕТА ================= */
+  .app {
+    max-width: 980px; margin: 0 auto 40px; position: relative;
+    padding: 0 0 24px; border-width: 6px; border-style: solid;
+  }
+  .titlebar {
+    padding: 8px 16px; font-weight: bold; font-size: 18px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .titlebar .x { font-size: 20px; }
+  .row { display: flex; gap: 12px; padding: 12px 18px; align-items: center; flex-wrap: wrap; }
+  .btn {
+    font-family: 'Comic Sans MS', cursive; font-size: 16px; font-weight: bold;
+    padding: 8px 18px; cursor: pointer; border-width: 4px; border-style: solid;
+    border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+    box-shadow: 3px 3px 0 rgba(0,0,0,.7);
+  }
+  .btn:hover { transform: rotate(-2deg) scale(1.05); }
+  .field {
+    font-family: 'Comic Sans MS', cursive; font-size: 15px;
+    padding: 6px 12px; border-width: 4px; border-style: solid;
+    border-radius: 15px 255px 15px 225px / 225px 15px 255px 15px;
+    width: 90px; text-align: center; font-weight: bold;
+  }
+  .label { font-size: 15px; font-weight: bold; }
+  .art {
+    font-family: 'Courier New', monospace; font-weight: bold;
+    margin: 6px 18px; padding: 16px; border-width: 5px; border-style: solid;
+    border-radius: 20px; white-space: pre; overflow: hidden;
+    font-size: 13px; line-height: 1.25;
+  }
+  .check { display: flex; align-items: center; gap: 6px; font-weight: bold; font-size: 15px; }
+  .check .box {
+    width: 22px; height: 22px; border-width: 4px; border-style: solid;
+    border-radius: 6px 3px 7px 4px; display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+  }
+  .sun { position: absolute; font-size: 46px; top: -18px; right: -14px; transform: rotate(15deg); }
+  .doodle { position: absolute; font-size: 34px; }
+
+  /* ================= ВАРИАНТ 1: МЕЛКИ ================= */
+  .v1.app {
+    background: #fffdf5;
+    border-color: #222;
+    background-image: repeating-linear-gradient(0deg, transparent, transparent 34px, rgba(90,140,255,.25) 34px, rgba(90,140,255,.25) 36px);
+    overflow: hidden;
+  }
+  .v1 .titlebar { border-bottom: 5px dashed #222; }
+  .v1 .btn { background: #fff; border-color: #222; color: #222; }
+  .v1 .btn.b1 { background: #ffd93d; transform: rotate(-1.5deg); }
+  .v1 .btn.b2 { background: #a8e6cf; transform: rotate(1deg); }
+  .v1 .btn.b3 { background: #ff9ecd; transform: rotate(-1deg); }
+  .v1 .btn.b4 { background: #9bd1ff; transform: rotate(1.5deg); }
+  .v1 .field { background: #fff; border-color: #222; }
+  .v1 .art { background: #fffef0; border-color: #222; color: #333; transform: rotate(-0.4deg); box-shadow: 5px 5px 0 rgba(0,0,0,.25); }
+  .v1 .check .box { border-color: #222; background: #fff; color: #2e9e5b; }
+  .v1 .sun { color: #ffb020; }
+
+  /* ================= ВАРИАНТ 2: ФЛОМАСТЕРЫ ================= */
+  .v2.app {
+    background: #f3ecff;
+    border-color: #7b2cf5;
+  }
+  .v2 .titlebar { background: #7b2cf5; color: #fff; border-bottom: 5px solid #4c1a9e; }
+  .v2 .btn { color: #fff; border-color: #222; }
+  .v2 .btn.b1 { background: #a45bff; transform: rotate(2deg); }
+  .v2 .btn.b2 { background: #ffb020; transform: rotate(-2deg); color: #5a3200; }
+  .v2 .btn.b3 { background: #4d96ff; transform: rotate(1deg); }
+  .v2 .btn.b4 { background: #6bcb77; transform: rotate(-1deg); }
+  .v2 .field { background: #fff; border-color: #7b2cf5; color: #6a24c9; }
+  .v2 .label { color: #6a24c9; }
+  .v2 .art { background: #222; border-color: #7b2cf5; color: #7CFC00; box-shadow: 6px 6px 0 #ffb020; }
+  .v2 .check .box { border-color: #7b2cf5; background: #fff; color: #7b2cf5; }
+  .v2 .doodle.alien { top: -16px; left: -12px; }
+  .v2 .doodle.star { color: #ffb020; bottom: -10px; right: 30px; }
+
+  /* ================= ВАРИАНТ 3: ТЕТРАДКА ================= */
+  .v3.app {
+    background: #fff;
+    border-color: #356bb3;
+  }
+  .v3 .titlebar { background: #356bb3; color: #fff; border-bottom: 5px double #1d3d6b; }
+  .v3 .btn { background: #fff8dc; border-color: #356bb3; color: #1d3d6b; }
+  .v3 .btn.b1 { background: #fff3a0; transform: rotate(-1deg); }
+  .v3 .btn.b2 { background: #d7ffd9; transform: rotate(1deg); }
+  .v3 .btn.b3 { background: #ffd9e8; transform: rotate(-1deg); }
+  .v3 .btn.b4 { background: #d9e8ff; transform: rotate(1deg); }
+  .v3 .field { background: #fff; border-color: #356bb3; color: #1d3d6b; }
+  .v3 .label { color: #1d3d6b; }
+  .v3 .art {
+    background: repeating-linear-gradient(#fff, #fff 30px, #dfe9f7 30px, #dfe9f7 32px);
+    border-color: #356bb3; color: #16345f; border-left: 6px solid #ff9ecd;
+  }
+  .v3 .check .box { border-color: #356bb3; background: #fff; color: #e2517a; }
+  .v3 .doodle.cloud { top: -20px; right: 60px; }
+</style>
+</head>
+<body>
+<h1>Рисуем интерфейс как в Paint! 🎨</h1>
+<div class="subtitle">Три детских варианта дизайна ImageToASCII — выбери номер, и я внедрю его в C++</div>
+
+<div class="tabs">
+  <span class="tab on1" onclick="show(1,this)">✏️ Вариант 1 «Мелки»</span>
+  <span class="tab" onclick="show(2,this)">🛸 Вариант 2 «Фломастеры»</span>
+  <span class="tab" onclick="show(3,this)">📓 Вариант 3 «Тетрадка»</span>
+</div>
+
+<!-- ================= ВАРИАНТ 1 ================= -->
+<div class="variant v1 show" id="v1">
+  <div class="app v1">
+    <div class="sun">🌞</div>
+    <div class="titlebar"><span>🌈 ImageToASCII — моя рисовалка!</span><span class="x">✖</span></div>
+    <div class="row">
+      <button class="btn b1">📂 Открыть картинку</button>
+      <span class="label">Символов:</span>
+      <input class="field" value="120">
+      <span class="check"><span class="box">✓</span>Инверсия</span>
+      <span class="check"><span class="box">✓</span>Дизеринг</span>
+    </div>
+    <div class="row">
+      <span class="label">Палитра:</span>
+      <button class="btn b4"> .':-+=*#%@ ▼</button>
+      <span class="label">Яркость:</span> <input class="field" value="0">
+      <span class="label">Контраст:</span> <input class="field" value="0">
+    </div>
+    <div class="art">
+        /\_____/\
+       /  o   o  \
+      ( ==  ^  == )
+       )  MUR!   (
+      (           )
+     ( (  )   (  ) )
+    (__(__)___(__)__)
+    </div>
+    <div class="row">
+      <button class="btn b2">💾 Сохранить TXT</button>
+      <button class="btn b3">🖼️ Сохранить PNG</button>
+      <button class="btn b1">📋 Копировать</button>
+    </div>
+    <div class="doodle" style="color:#e2517a; bottom:60px; right:20px;">♡</div>
+  </div>
+</div>
+
+<!-- ================= ВАРИАНТ 2 ================= -->
+<div class="variant v2" id="v2">
+  <div class="app v2">
+    <div class="doodle alien">👽</div>
+    <div class="doodle star">⭐</div>
+    <div class="titlebar"><span>🛸 ImageToASCII — фломастерная версия</span><span class="x">✖</span></div>
+    <div class="row">
+      <button class="btn b1">📂 Открыть картинку</button>
+      <span class="label">Символов:</span>
+      <input class="field" value="120">
+      <span class="check"><span class="box">✓</span>Инверсия</span>
+      <span class="check"><span class="box">✓</span>Дизеринг</span>
+    </div>
+    <div class="row">
+      <span class="label">Палитра:</span>
+      <button class="btn b4"> .':-+=*#%@ ▼</button>
+      <span class="label">Яркость:</span> <input class="field" value="0">
+      <span class="label">Контраст:</span> <input class="field" value="0">
+    </div>
+    <div class="art">
+        /\_____/\
+       /  o   o  \
+      ( ==  ^  == )
+       )  MUR!   (
+      (           )
+     ( (  )   (  ) )
+    (__(__)___(__)__)
+    </div>
+    <div class="row">
+      <button class="btn b2">💾 Сохранить TXT</button>
+      <button class="btn b3">🖼️ Сохранить PNG</button>
+      <button class="btn b1">📋 Копировать</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= ВАРИАНТ 3 ================= -->
+<div class="variant v3" id="v3">
+  <div class="app v3">
+    <div class="doodle cloud">☁️</div>
+    <div class="titlebar"><span>📓 ImageToASCII — тетрадный дневник</span><span class="x">✖</span></div>
+    <div class="row">
+      <button class="btn b1">📂 Открыть картинку</button>
+      <span class="label">Символов:</span>
+      <input class="field" value="120">
+      <span class="check"><span class="box">✓</span>Инверсия</span>
+      <span class="check"><span class="box">✓</span>Дизеринг</span>
+    </div>
+    <div class="row">
+      <span class="label">Палитра:</span>
+      <button class="btn b4"> .':-+=*#%@ ▼</button>
+      <span class="label">Яркость:</span> <input class="field" value="0">
+      <span class="label">Контраст:</span> <input class="field" value="0">
+    </div>
+    <div class="art">
+        /\_____/\
+       /  o   o  \
+      ( ==  ^  == )
+       )  MUR!   (
+      (           )
+     ( (  )   (  ) )
+    (__(__)___(__)__)
+    </div>
+    <div class="row">
+      <button class="btn b2">💾 Сохранить TXT</button>
+      <button class="btn b3">🖼️ Сохранить PNG</button>
+      <button class="btn b1">📋 Копировать</button>
+    </div>
+  </div>
+</div>
+
+<div class="subtitle" style="margin-top:10px">💡 Скажи номер варианта (или «вот так, но кнопку зелёную») — и я нарисую это в C++!</div>
+
+<script>
+function show(n, el) {
+  document.querySelectorAll('.variant').forEach(v => v.classList.remove('show'));
+  document.getElementById('v' + n).classList.add('show');
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('on1','on2','on3'));
+  el.className = 'tab on' + n;
+}
+</script>
+</body>
+</html>

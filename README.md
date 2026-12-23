@@ -67,3 +67,8 @@ C++ · Win32 API · MSVC · stb_image · stb_image_write
 
 ---
 Учебный проект
+
+## Автор
+
+**Радомир** ([@radinmui](https://github.com/radinmui)) · 2026
+

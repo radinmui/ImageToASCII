@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>ImageToASCII — 3 варианта UI/UX</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{font-family:Segoe UI,Arial,sans-serif;background:#0d0b1a;color:#eee;padding-bottom:60px}
+header{padding:18px 24px;background:#141029;border-bottom:2px solid #7b2cf5}
+header h1{font-size:20px;color:#e8d5ff}
+.tabs{display:flex;gap:10px;margin-top:14px}
+.tab{flex:1;padding:12px;border-radius:12px;border:2px solid #333;background:#1a1630;color:#aaa;cursor:pointer;text-align:center;font-weight:600}
+.tab.active{border-color:#7b2cf5;color:#fff;background:#241c47}
+.tab small{display:block;font-weight:400;color:#888;margin-top:4px}
+.tab.active small{color:#b9a0ff}
+.wrap{display:none;padding:20px}
+.wrap.active{display:block}
+.hint{font-size:13px;color:#9a90b8;margin-bottom:14px}
+.controls{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+button{cursor:pointer;border:none;border-radius:10px;padding:9px 16px;font-weight:600}
+select,input[type=range]{cursor:pointer}
+pre{white-space:pre;overflow:auto;font-family:Consolas,monospace;line-height:1.05;user-select:all}
+.status{font-size:12px;color:#777;margin-top:8px}
+/* ============ ВАРИАНТ A: Фломастеры (полировка) ============ */
+#A{background:#f3ecff;border:6px solid #7b2cf5;border-radius:22px;padding:14px;color:#222}
+#A .titlebar{background:#7b2cf5;border-radius:12px;color:#fff;font-family:Comic Sans MS,cursive;font-weight:bold;padding:8px 14px;margin-bottom:12px;font-size:17px}
+#A .panel{background:#fff;border:3px solid #d9c7ff;border-radius:16px;padding:14px}
+#A pre{background:#1c1c24;color:#7cfc00;border-radius:12px;padding:12px;min-height:300px;max-height:340px;font-size:10px}
+#A button{background:#a45bff;color:#fff}
+#A button:hover{filter:brightness(1.15)}
+#A label{font-weight:600;font-size:13px}
+#A .status{color:#7a6a9c}
+/* ============ ВАРИАНТ B: Студия ============ */
+#B{background:#eef1f6;border-radius:18px;padding:14px;color:#1d2330}
+#B .studio{display:grid;grid-template-columns:280px 1fr;gap:12px}
+#B .left{background:#fff;border-radius:14px;padding:14px;box-shadow:0 2px 10px #0001}
+#B .sec{font-size:11px;font-weight:700;letter-spacing:1px;color:#5a6478;margin:14px 0 8px;text-transform:uppercase}
+#B .sec:first-child{margin-top:0}
+#B .chips{display:flex;gap:6px;flex-wrap:wrap}
+#B .chip{padding:6px 12px;border-radius:99px;background:#e6eaf2;color:#3a4358;font-size:12px;border:2px solid transparent}
+#B .chip.on{background:#3b6ef5;color:#fff;border-color:#3b6ef5}
+#B pre{background:#fff;border:1px solid #dde3ee;border-radius:14px;min-height:340px;max-height:380px;font-size:10px;color:#111;padding:14px}
+#B .statusbar{display:flex;gap:18px;background:#1d2330;color:#9fb0d0;border-radius:10px;padding:8px 14px;font-size:12px;margin-top:10px;font-family:Consolas,monospace}
+#B button{background:#3b6ef5;color:#fff}
+#B label{font-size:12px;color:#3a4358;font-weight:600}
+/* ============ ВАРИАНТ C: CRT-терминал ============ */
+#C{background:#02080a;border:1px solid #0f3d2e;border-radius:14px;padding:16px;color:#00e876;font-family:Consolas,monospace;position:relative;overflow:hidden}
+#C::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,#0000 0 2px,#00000022 2px 4px)}
+#C .thead{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #0f3d2e;padding-bottom:10px;margin-bottom:12px}
+#C .glitch{font-size:20px;font-weight:900;letter-spacing:3px;color:#00ff88;text-shadow:2px 0 #ff007c,-2px 0 #00d9ff;animation:flick 3s infinite}
+@keyframes flick{92%{opacity:1}94%{opacity:.4}96%{opacity:1}}
+#C .tag{font-size:11px;color:#0a8; border:1px solid #0a8;padding:2px 8px;border-radius:4px}
+#C .chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+#C .chip{padding:5px 14px;border:1px solid #135c40;background:#04120c;color:#00c96a;cursor:pointer;font-family:inherit;font-size:12px}
+#C .chip.on{background:#00e876;color:#02180d;font-weight:700}
+#C label{font-size:11px;color:#0a8}
+#C pre{min-height:300px;max-height:360px;font-size:10px;color:#00ff88;text-shadow:0 0 6px #00ff8844}
+#C .nosignal{min-height:300px;display:flex;align-items:center;justify-content:center;color:#0a5f3f;font-size:26px;letter-spacing:6px;font-weight:900}
+#C input[type=range]{accent-color:#00e876}
+#C button{background:#04120c;color:#00e876;border:1px solid #0f3d2e}
+</style>
+</head>
+<body>
+<header>
+ <h1>🎨 ImageToASCII — мокапы UI/UX · выбери вариант сверху</h1>
+ <div class="tabs">
+  <div class="tab active" data-v="A">A · Фломастеры+<small>шлифовка текущего: live, drag&amp;drop, статус</small></div>
+  <div class="tab" data-v="B">B · Студия<small>панель → канвас → статус-бар, пресеты-чипы</small></div>
+  <div class="tab" data-v="C">C · CRT-терминал<small>неоновый терминал, NO SIGNAL, сканлайны</small></div>
+ </div>
+</header>
+
+<div class="wrap active" id="A">
+ <div class="hint">Полировка текущего: всё в одном окне, но — живое обновление (ползунки работают сразу!), drag&amp;drop картинки мышкой в поле, тихая статус-строка вместо MessageBox.</div>
+ <div id="A" class="app">
+  <div class="titlebar">👽 ImageToASCII — фломастерная студия</div>
+  <div class="panel">
+   <div class="controls">
+    <button class="open">📂 Открыть картинку...</button>
+    <span style="font-size:13px;color:#888">…или перетащи файл прямо сюда</span>
+    <label style="margin-left:auto">Ширина: <b class="wv">120</b>
+     <input type="range" class="w" min="30" max="300" value="120"></label>
+    <label>Яркость <input type="range" class="br" min="30" max="220" value="100" style="width:110px"></label>
+    <label>Контраст <input type="range" class="ct" min="30" max="250" value="100" style="width:110px"></label>
+    <label><input type="checkbox" class="inv"> Инверсия</label>
+   </div>
+   <pre class="out nosig">Перетащи картинку сюда — или нажми «Открыть» / «Пример»</pre>
+   <div class="controls" style="margin-top:10px">
+    <button class="sample">🎲 Пример</button>
+    <button class="copy">📋 Копировать</button>
+    <button class="save">💾 Сохранить TXT</button>
+    <span class="status">Готов</span>
+   </div>
+  </div>
+ </div>
+</div>
+
+<div class="wrap" id="B">
+ <div class="hint">Студийная компоновка (как Photoshop/Figma): слева — панель с пресетами и слайдерами по секциям, справа — чистый канвас результата, снизу — профессиональный статус-бар. Ноль кнопок Apply.</div>
+ <div id="B" class="app">
+  <div class="studio">
+   <div class="left">
+    <div class="sec">Пресеты</div>
+    <div class="chips preset">
+     <button class="chip on">Классика</button><button class="chip">Тонкий</button>
+     <button class="chip">Блоки</button><button class="chip">Точки</button><button class="chip">Негатив</button>
+    </div>
+    <div class="sec">Форма</div>
+    <label>Ширина: <b class="wv">120</b></label>
+    <input type="range" class="w" min="30" max="300" value="120" style="width:100%">
+    <div class="sec">Обработка</div>
+    <label>Яркость</label><input type="range" class="br" min="30" max="220" value="100" style="width:100%">
+    <label>Контраст</label><input type="range" class="ct" min="30" max="250" value="100" style="width:100%">
+    <label><input type="checkbox" class="inv"> Инверсия (для тёмного фона)</label>
+    <div class="sec">Файл</div>
+    <div class="controls"><button class="open">Открыть</button><button class="sample">Пример</button></div>
+   </div>
+   <div>
+    <pre class="out nosig" style="text-align:center">NO IMAGE LOADED</pre>
+    <div class="controls"><button class="copy">📋 Копировать</button><button class="save">💾 TXT</button><button class="savepng">🖼 PNG</button></div>
+    <div class="statusbar"><span class="st-file">file: —</span><span class="st-dim">res: —</span><span class="st-chars">chars: 0</span><span>engine: CPU live</span></div>
+   </div>
+  </div>
+ </div>
+</div>
+
+<div class="wrap" id="C">
+ <div class="hint">CRT-терминал: сам инструмент выглядит как терминал из Matrix — чёрный матовый, неон, сканлайны, пресеты MATRIX/AMBER/PAPER, пустое состояние «NO SIGNAL». Идеально по ДНК продукта.</div>
+ <div id="C" class="app">
+  <div class="thead"><div class="glitch">IMG ⟶ ASCII v3.0</div><span class="tag">TTY/1 · LOCAL</span></div>
+  <div class="chips preset">
+   <button class="chip on">MATRIX</button><button class="chip">AMBER</button><button class="chip">PAPER</button><button class="chip">BLOCKS</button>
+  </div>
+  <div class="controls">
+   <button class="open">[ OPEN ]</button><button class="sample">[ SAMPLE ]</button>
+   <label>WIDTH <input type="range" class="w" min="30" max="300" value="120" style="width:160px"></label>
+   <label>BRIGHT <input type="range" class="br" min="30" max="220" value="100" style="width:110px"></label>
+   <label>CONTR <input type="range" class="ct" min="30" max="250" value="100" style="width:110px"></label>
+   <label><input type="checkbox" class="inv"> INVERT</label>
+  </div>
+  <pre class="out"><span class="nosignal">NO SIGNAL</span></pre>
+  <div class="controls" style="margin-top:10px">
+   <button class="copy">[ COPY ]</button><button class="save">[ SAVE.TXT ]</button>
+   <span class="status" style="color:#0a8;font-size:11px">ready.</span>
+  </div>
+ </div>
+</div>
+
+<input type="file" id="filepick" accept="image/*" style="display:none">
+<canvas id="gen" width="640" height="480" style="display:none"></canvas>
+
+<script>
+// ---------- общая конвертация ----------
+const CH = {
+  A: " .':-+=*#%@",
+  B: { "Классика":" .':-+=*#%@", "Тонкий":" .'`^\",:;Il!i><~+_-?][}{1)(|\\/tfjrxnuvczXYUJCLQ0OZmwqpdbkhao*#MW&8%B@$", "Блоки":" ░▒▓█", "Точки":"⣿⣷⣯⣟⡿⢿⣻⣽⣾⣶⣤⣀ ", "Негатив":"@%#*+=-:. " },
+  C: { "MATRIX":" .':-+=*#%@", "AMBER":" .':-+=*#%@", "PAPER":"@%#*+=-:. ", "BLOCKS":" ░▒▓█" }
+};
+function convert(img, width, chars, invert, bright, contrast) {
+  const gc = document.createElement("canvas");
+  const aspect = 0.5;
+  const h = Math.max(1, Math.round(img.height / img.width * width * aspect));
+  gc.width = width; gc.height = h;
+  const g = gc.getContext("2d");
+  g.drawImage(img, 0, 0, width, h);
+  const px = g.getImageData(0, 0, width, h).data;
+  const factor = contrast / 100;
+  let out = "";
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < width; x++) {
+      const i = (y * width + x) * 4;
+      let lum = 0.299*px[i] + 0.587*px[i+1] + 0.114*px[i+2];
+      lum = (lum - 128) * factor + 128 + (bright - 100) * 0.6;
+      lum = Math.max(0, Math.min(255, lum));
+      let idx = Math.round(lum / 255 * (chars.length - 1));
+      if (invert) idx = chars.length - 1 - idx;
+      out += chars[idx];
+    }
+    out += "\n";
+  }
+  return out;
+}
+function sampleImage() {
+  const c = document.getElementById("gen"), g = c.getContext("2d");
+  const gr = g.createLinearGradient(0,0,640,480);
+  gr.addColorStop(0,"#101040"); gr.addColorStop(1,"#f0e0c0");
+  g.fillStyle = gr; g.fillRect(0,0,640,480);
+  g.fillStyle = "#ff3d7f"; g.beginPath(); g.arc(200,220,120,0,7); g.fill();
+  g.fillStyle = "#2adfff"; g.beginPath(); g.arc(420,260,90,0,7); g.fill();
+  g.fillStyle = "#ffd23d"; g.fillRect(80,60,480,50);
+  for (let x=0;x<640;x+=40){ g.fillStyle = x%80?"#00000055":"#ffffff33"; g.fillRect(x,380,20,100); }
+  const im = new Image(); im.src = c.toDataURL();
+  return im;
+}
+function setup(variant, getChars) {
+  const root = document.getElementById(variant);
+  const out = root.querySelector(".out");
+  const st = root.querySelector(".status");
+  let img = null, pending = null;
+  function update() {
+    if (!img) return;
+    const w = +root.querySelector(".w").value;
+    const chars = getChars();
+    out.classList.remove("nosig");
+    out.textContent = convert(img, w, chars,
+      root.querySelector(".inv").checked,
+      +root.querySelector(".br").value,
+      +root.querySelector(".ct").value);
+    const rows = out.textContent.split("\n").length;
+    if (st) st.textContent = "готово · " + w + "×" + rows + " символов";
+    const sf = root.querySelector(".st-file"), sd = root.querySelector(".st-dim"), sc = root.querySelector(".st-chars");
+    if (sf) sf.textContent = "file: sample.png";
+    if (sd) sd.textContent = "res: " + w + "×" + rows;
+    if (sc) sc.textContent = "chars: " + (w * rows);
+  }
+  function setImg(im, name) { img = im; im.onload = update; if (im.complete) update(); }
+  root.querySelector(".sample").onclick = () => {
+    const im = sampleImage();
+    im.onload = () => { setImg(im); update(); };
+  };
+  root.querySelector(".open").onclick = () => {
+    const fp = document.getElementById("filepick");
+    fp.onchange = () => {
+      if (!fp.files[0]) return;
+      const im = new Image();
+      im.onload = () => { setImg(im); update(); };
+      im.src = URL.createObjectURL(fp.files[0]);
+    };
+    fp.click();
+  };
+  const dp = root.querySelector(".app");
+  dp.addEventListener("dragover", e => { e.preventDefault(); dp.style.outline = "3px dashed #7b2cf5"; });
+  dp.addEventListener("dragleave", () => dp.style.outline = "none");
+  dp.addEventListener("drop", e => {
+    e.preventDefault(); dp.style.outline = "none";
+    const f = e.dataTransfer.files[0]; if (!f) return;
+    const im = new Image();
+    im.onload = () => { setImg(im); update(); };
+    im.src = URL.createObjectURL(f);
+  });
+  root.querySelectorAll(".w,.br,.ct,.inv").forEach(el => el.addEventListener("input", update));
+  root.querySelectorAll(".preset .chip").forEach(ch => ch.onclick = () => {
+    root.querySelectorAll(".preset .chip").forEach(c => c.classList.remove("on"));
+    ch.classList.add("on"); update();
+  });
+  root.querySelector(".copy").onclick = () => {
+    navigator.clipboard.writeText(out.textContent);
+    if (st) st.textContent = "скопировано ✓";
+  };
+  root.querySelector(".save").onclick = () => {
+    const blob = new Blob([out.textContent], {type:"text/plain"});
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = "ascii.txt"; a.click();
+  };
+}
+setup("A", () => CH.A);
+setup("B", () => { const on = document.querySelector("#B .preset .chip.on"); const name = on ? on.textContent : "Классика"; return CH.B[name]; });
+setup("C", () => { const on = document.querySelector("#C .preset .chip.on"); const name = on ? on.textContent : "MATRIX"; const map = {AMBER:" .':-+=*#%@", PAPER:"@%#*+=-:. "}; return CH.C[name] || " .':-+=*#%@"; });
+
+document.querySelectorAll(".tab").forEach(t => t.onclick = () => {
+  document.querySelectorAll(".tab").forEach(x => x.classList.remove("active"));
+  document.querySelectorAll(".wrap").forEach(x => x.classList.remove("active"));
+  t.classList.add("active");
+  document.getElementById(t.dataset.v).classList.add("active");
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,3 @@
+// ImageToASCII application resources
+// Resource 1 = application icon (Explorer, taskbar, title bar)
+1 ICON "app_icon.ico"

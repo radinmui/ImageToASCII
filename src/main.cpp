@@ -1,8 +1,10 @@
 ﻿// ============================================================================
-//  ImageToASCII v3.1 CRT — конвертер изображений в ASCII-арт
+//  ImageToASCII v3.2 CRT — конвертер изображений в ASCII-арт
 //  CRT-terminal edition: dark matte UI, neon green, scanlines, presets,
 //  live conversion (no Apply button), drag & drop, status line.
 //  v3.1: app icon (resource 1) in taskbar, Alt-Tab and title bar.
+//  v3.2: full matrix chrome — dark scrollbars, dark combo dropdown,
+//        dark window background; no white elements left in the UI.
 //  Means: C++ (Win32 API) + stb_image.h / stb_image_write.h (public domain)
 // ============================================================================
 
@@ -14,6 +16,7 @@
 #include <windows.h>
 #include <commdlg.h>
 #include <shellapi.h>
+#include <uxtheme.h>
 #include <string>
 #include <vector>
 #include <fstream>
@@ -427,6 +430,25 @@ static void CopyResult(HWND hWnd) {
     SetStatus(L"copied to clipboard");
 }
 
+// ---------------------------- Matrix chrome ---------------------------------
+// Полностью тёмное оформление: скроллбары и выпадающие списки Windows прячет
+// за недокументированными точками входа uxtheme. Разрешаем их динамически -
+// на старых сборках просто останутся классические скроллбары.
+typedef int  (WINAPI *SetPreferredAppModeFn)(int);
+typedef int  (WINAPI *AllowDarkModeForWindowFn)(HWND, int);
+typedef void (WINAPI *FlushMenuThemesFn)(void);
+
+static void EnableDarkChrome(HWND h) {
+    HMODULE ux = GetModuleHandleW(L"uxtheme.dll");
+    if (!ux) return;
+    AllowDarkModeForWindowFn allow = (AllowDarkModeForWindowFn)
+        (void*)GetProcAddress(ux, MAKEINTRESOURCEA(133));   // Win10 1903+
+    if (!allow) allow = (AllowDarkModeForWindowFn)
+        (void*)GetProcAddress(ux, MAKEINTRESOURCEA(104));   // Win10 1809
+    if (allow) allow(h, 1);
+    SetWindowTheme(h, L"Explorer", NULL);                   // тёмные скроллбары
+}
+
 // ---------------------------- CRT drawing -----------------------------------
 static void DrawCRTButton(HDC hdc, RECT rc, const wchar_t* text, bool active) {
     HBRUSH bg = CreateSolidBrush(C_BG);
@@ -492,11 +514,11 @@ static void PaintCRTWindow(HWND hWnd, HDC hdc) {
     HFONT of = (HFONT)SelectObject(hdc, g_fontHead);
     RECT t1 = { 50, 8, W - 220, 46 };
     SetTextColor(hdc, RGB(255, 0, 124));
-    DrawTextW(hdc, L"IMG >> ASCII v3.1 CRT", -1, &t1,
+    DrawTextW(hdc, L"IMG >> ASCII v3.2 CRT", -1, &t1,
               DT_LEFT | DT_VCENTER | DT_SINGLELINE);
     RECT t2 = { 48, 6, W - 222, 44 };
     SetTextColor(hdc, C_NEON);
-    DrawTextW(hdc, L"IMG >> ASCII v3.1 CRT", -1, &t2,
+    DrawTextW(hdc, L"IMG >> ASCII v3.2 CRT", -1, &t2,
               DT_LEFT | DT_VCENTER | DT_SINGLELINE);
     SelectObject(hdc, g_fontSmall);
     SetTextColor(hdc, C_FAINT);
@@ -617,6 +639,10 @@ static void CreateControls(HWND hWnd) {
     SendMessageW(g_hRamp,      WM_SETFONT, (WPARAM)g_fontUI, TRUE);
     SendMessageW(g_hStatus,    WM_SETFONT, (WPARAM)g_fontSmall, TRUE);
 
+    // матричный хром: тёмные скроллбары поля вывода и выпадающего списка
+    EnableDarkChrome(g_hOut);
+    EnableDarkChrome(g_hRamp);
+
     DragAcceptFiles(hWnd, TRUE);
 }
 
@@ -731,6 +757,15 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT msg, WPARAM wp, LPARAM lp) {
                         (ctl == g_hRamp     && notif == CBN_SELCHANGE);
             if (live) ScheduleConvert(hWnd);
             return 0;
+        }
+
+        case WM_CTLCOLORLISTBOX: {
+            // тёмный выпадающий список палитр
+            HDC hdc = (HDC)wp;
+            SetTextColor(hdc, C_NEON);
+            SetBkColor(hdc, RGB(4, 16, 10));
+            static HBRUSH lb1 = CreateSolidBrush(RGB(4, 16, 10));
+            return (LRESULT)lb1;
         }
 
         case WM_CTLCOLORSTATIC: {
@@ -850,6 +885,20 @@ int WINAPI wWinMain(HINSTANCE hInst, HINSTANCE, LPWSTR lpCmdLine, int nCmdShow) 
     }
     if (argv) LocalFree(argv);
 
+    // принудительно включаем тёмный режим для скроллбаров и списков
+    // (Win10 1809+, недокументированные точки входа uxtheme)
+    {
+        HMODULE ux = GetModuleHandleW(L"uxtheme.dll");
+        if (ux) {
+            SetPreferredAppModeFn setPref = (SetPreferredAppModeFn)
+                (void*)GetProcAddress(ux, MAKEINTRESOURCEA(135));
+            FlushMenuThemesFn flush = (FlushMenuThemesFn)
+                (void*)GetProcAddress(ux, MAKEINTRESOURCEA(138));
+            if (setPref) setPref(2 /* ForceDark */);
+            if (flush) flush();
+        }
+    }
+
     g_hIcon = LoadIconW(hInst, MAKEINTRESOURCEW(1));   // src\app_icon.ico
 
     WNDCLASSEXW wc = { 0 };
@@ -859,12 +908,12 @@ int WINAPI wWinMain(HINSTANCE hInst, HINSTANCE, LPWSTR lpCmdLine, int nCmdShow) 
     wc.hCursor       = LoadCursor(NULL, IDC_ARROW);
     wc.hIcon         = g_hIcon;
     wc.hIconSm       = g_hIcon;
-    wc.hbrBackground = (HBRUSH)(COLOR_WINDOW + 1);
+    wc.hbrBackground = CreateSolidBrush(C_BG);          // никакой белой подложки
     wc.lpszClassName = L"ImageToASCIIClass";
     RegisterClassExW(&wc);
 
     g_hMain = CreateWindowExW(0, L"ImageToASCIIClass",
-        L"IMG >> ASCII v3.1 CRT",
+        L"IMG >> ASCII v3.2 CRT",
         WS_POPUP | WS_SYSMENU | WS_MINIMIZEBOX | WS_VISIBLE,
         CW_USEDEFAULT, CW_USEDEFAULT, 1010, 680,
         NULL, NULL, hInst, NULL);
